@@ -1,0 +1,211 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f4f6fb;
+  color: #222;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.header {
+  background: #172554;
+  color: white;
+  padding: 25px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h1 {
+  font-size: 28px;
+  letter-spacing: 2px;
+}
+
+.header p {
+  color: #cbd5e1;
+  margin-top: 5px;
+}
+
+.badge {
+  background: #2563eb;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.container {
+  width: 86%;
+  max-width: 1200px;
+  margin: 35px auto;
+}
+
+.welcome h2 {
+  font-size: 27px;
+  color: #172554;
+}
+
+.welcome p {
+  color: #64748b;
+  margin-top: 8px;
+}
+
+.stats {
+  margin: 25px 0;
+}
+
+.stat-card {
+  background: white;
+  padding: 22px;
+  width: 220px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+
+.stat-card h3 {
+  font-size: 32px;
+  color: #2563eb;
+}
+
+.stat-card p {
+  color: #64748b;
+  margin-top: 5px;
+}
+
+.form-section,
+.table-section {
+  background: white;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+
+.form-section h2,
+.table-section h2 {
+  color: #172554;
+  margin-bottom: 20px;
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+input {
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  width: 100%;
+}
+
+input:focus {
+  border-color: #2563eb;
+}
+
+button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+  background: #2563eb;
+  color: white;
+}
+
+button:hover {
+  opacity: 0.88;
+}
+
+.cancel-btn {
+  background: #64748b;
+}
+
+.message {
+  margin-top: 15px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.table-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.table-heading input {
+  max-width: 280px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 15px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+th {
+  background: #eff6ff;
+  color: #172554;
+}
+
+.edit-btn {
+  background: #0d9488;
+  margin-right: 8px;
+}
+
+.delete-btn {
+  background: #dc2626;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+}
+
+@media (max-width: 768px) {
+  .header {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .container {
+    width: 92%;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  .table-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .table-heading input {
+    max-width: 100%;
+  }
+}
