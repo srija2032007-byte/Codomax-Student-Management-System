@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./App.css";
 
-const API_URL = "http://localhost:5000/api/students";
-
 function App() {
-  const [students, setStudents] = useState([]);
+  const [students, setStudents] = useState(() => {
+    const savedStudents = localStorage.getItem("codomax_students");
+    return savedStudents ? JSON.parse(savedStudents) : [];
+  });
+
   const [search, setSearch] = useState("");
   const [form, setForm] = useState({
     name: "",
@@ -14,24 +16,13 @@ function App() {
   const [editId, setEditId] = useState(null);
   const [message, setMessage] = useState("");
 
-  const fetchStudents = async () => {
-    try {
-      const response = await fetch(
-        `${API_URL}?search=${encodeURIComponent(search)}`
-      );
-
-      if (!response.ok) throw new Error("Unable to load students");
-
-      const data = await response.json();
-      setStudents(data);
-    } catch (error) {
-      setMessage(error.message);
-    }
+  const saveStudents = (updatedStudents) => {
+    setStudents(updatedStudents);
+    localStorage.setItem(
+      "codomax_students",
+      JSON.stringify(updatedStudents)
+    );
   };
-
-  useEffect(() => {
-    fetchStudents();
-  }, [search]);
 
   const handleChange = (e) => {
     setForm({
@@ -40,32 +31,41 @@ function App() {
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
-    try {
-      const response = await fetch(
-        editId ? `${API_URL}/${editId}` : API_URL,
-        {
-          method: editId ? "PUT" : "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(form)
-        }
+    const emailExists = students.some(
+      (student) =>
+        student.email.toLowerCase() === form.email.toLowerCase() &&
+        student.id !== editId
+    );
+
+    if (emailExists) {
+      setMessage("This email is already registered.");
+      return;
+    }
+
+    if (editId) {
+      const updatedStudents = students.map((student) =>
+        student.id === editId
+          ? { ...student, ...form }
+          : student
       );
 
-      const data = await response.json();
+      saveStudents(updatedStudents);
+      setMessage("Student updated successfully!");
+    } else {
+      const newStudent = {
+        id: Date.now(),
+        ...form
+      };
 
-      if (!response.ok) throw new Error(data.message);
-
-      setMessage(data.message);
-      setForm({ name: "", email: "", course: "" });
-      setEditId(null);
-      fetchStudents();
-    } catch (error) {
-      setMessage(error.message);
+      saveStudents([...students, newStudent]);
+      setMessage("Student added successfully!");
     }
+
+    setForm({ name: "", email: "", course: "" });
+    setEditId(null);
   };
 
   const handleEdit = (student) => {
@@ -79,26 +79,24 @@ function App() {
     setMessage("");
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = (id) => {
     if (!window.confirm("Are you sure you want to delete this student?")) {
       return;
     }
 
-    try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE"
-      });
+    const updatedStudents = students.filter(
+      (student) => student.id !== id
+    );
 
-      const data = await response.json();
-
-      if (!response.ok) throw new Error(data.message);
-
-      setMessage(data.message);
-      fetchStudents();
-    } catch (error) {
-      setMessage(error.message);
-    }
+    saveStudents(updatedStudents);
+    setMessage("Student deleted successfully!");
   };
+
+  const filteredStudents = students.filter((student) =>
+    `${student.name} ${student.email} ${student.course}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
 
   return (
     <div className="app">
@@ -118,7 +116,7 @@ function App() {
 
         <section className="stats">
           <div className="stat-card">
-            <h3>{students.length}</h3>
+            <h3>{filteredStudents.length}</h3>
             <p>Students Found</p>
           </div>
         </section>
@@ -165,6 +163,7 @@ function App() {
                 onClick={() => {
                   setEditId(null);
                   setForm({ name: "", email: "", course: "" });
+                  setMessage("");
                 }}
               >
                 Cancel
@@ -200,8 +199,8 @@ function App() {
               </thead>
 
               <tbody>
-                {students.length > 0 ? (
-                  students.map((student) => (
+                {filteredStudents.length > 0 ? (
+                  filteredStudents.map((student) => (
                     <tr key={student.id}>
                       <td>{student.id}</td>
                       <td>{student.name}</td>
